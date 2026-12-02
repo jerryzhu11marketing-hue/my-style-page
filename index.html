@@ -1,0 +1,1518 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<title>我的衣橱 · 穿搭助手</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#f5f5f7;--card:#fff;--text:#1d1d1f;--muted:#86868b;--line:#e6e6eb;--accent:#0a84ff;--radius:16px;--danger:#ff3b30}
+html{-webkit-text-size-adjust:100%}
+body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro SC","PingFang SC","Segoe UI","Microsoft YaHei",sans-serif;
+  background:var(--bg);color:var(--text);line-height:1.5;-webkit-font-smoothing:antialiased;padding-bottom:48px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 16px}
+.topbar{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.82);
+  backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);border-bottom:1px solid var(--line)}
+.topbar-inner{display:flex;align-items:center;gap:16px;height:56px}
+.logo{font-weight:700;font-size:17px;letter-spacing:.3px;white-space:nowrap}
+.tabs{display:flex;gap:4px;margin-left:auto;background:#ececf0;padding:3px;border-radius:10px}
+.tab{border:0;background:transparent;padding:6px 14px;border-radius:8px;font-size:14px;color:var(--muted);cursor:pointer;font-family:inherit;transition:.15s}
+.tab.active{background:#fff;color:var(--text);font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,.1)}
+.view{display:none;padding-top:20px}
+.view.active{display:block}
+.input,.select{font-family:inherit;font-size:14px;border:1px solid var(--line);background:#fff;border-radius:10px;padding:9px 12px;color:var(--text);outline:none;transition:.15s}
+.input:focus,.select:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(10,132,255,.12)}
+.input{flex:1;min-width:180px}
+.filters{display:flex;flex-direction:column;gap:12px;margin-bottom:18px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{border:1px solid var(--line);background:#fff;color:#3a3a3c;padding:6px 13px;border-radius:999px;font-size:13px;cursor:pointer;font-family:inherit;transition:.15s;white-space:nowrap}
+.chip:hover{border-color:#c7c7cc}
+.chip.active{background:var(--text);border-color:var(--text);color:#fff;font-weight:500}
+.count{font-size:13px;color:var(--muted);margin-left:auto;white-space:nowrap}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:12px}
+.item{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:10px;cursor:pointer;
+  transition:transform .15s,box-shadow .15s;position:relative;overflow:hidden}
+.item:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(0,0,0,.08)}
+.item:active{transform:scale(.98)}
+.thumb{aspect-ratio:1/1;border-radius:11px;position:relative;overflow:hidden;font-size:32px;margin-bottom:9px;user-select:none}
+.thumb .emo{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
+.thumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.thumb.sm{width:52px;height:52px;aspect-ratio:auto;font-size:22px;margin:0;border-radius:10px;flex:none}
+.tools{position:absolute;top:6px;right:6px;display:flex;gap:3px;opacity:0;transition:.15s;z-index:2}
+.item:hover .tools{opacity:1}
+@media (hover:none){.tools{opacity:1}}
+.cam,.del,.edit{width:26px;height:26px;border-radius:50%;border:0;background:rgba(255,255,255,.92);
+  box-shadow:0 1px 4px rgba(0,0,0,.18);font-size:12.5px;line-height:1;display:flex;align-items:center;
+  justify-content:center;cursor:pointer;padding:0}
+.cam.has-img{background:rgba(10,132,255,.92);color:#fff}
+.edit:hover{background:var(--accent);color:#fff}
+.del:hover{background:var(--danger);color:#fff}
+.brand{font-size:13.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.size-tag{display:inline-block;font-size:10px;font-weight:700;color:#0a84ff;background:rgba(10,132,255,.1);
+  padding:1px 5px;border-radius:5px;margin-left:4px;vertical-align:middle;letter-spacing:.3px;line-height:1.4}
+.sub{font-size:11.5px;color:var(--muted);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tag-line{margin-top:5px;line-height:1.7;min-height:0}
+.mini-tag{display:inline-block;font-size:10px;padding:1px 5px;border-radius:4px;background:#f0f0f4;color:#3a3a3c;margin:1px 3px 1px 0;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:middle}
+.mini-tag.more{background:#e6e6eb;color:#86868b}
+.price{font-size:13px;font-weight:600;margin-top:6px;font-variant-numeric:tabular-nums}
+.empty-tip{grid-column:1/-1;text-align:center;color:var(--muted);font-size:13px;padding:40px 0}
+.slots{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:16px}
+.slot{background:#fff;border:1px dashed #d2d2d7;border-radius:var(--radius);padding:12px;min-height:112px;display:flex;flex-direction:column;transition:.15s}
+.slot.filled{border-style:solid;border-color:var(--line)}
+.slot-label{font-size:11.5px;color:var(--muted);font-weight:600;letter-spacing:.5px;margin-bottom:8px}
+.slot-empty{flex:1;display:flex;align-items:center;justify-content:center;color:#c7c7cc;font-size:12.5px}
+.slot-photo{position:relative;border-radius:12px;overflow:hidden;aspect-ratio:1/1;
+  display:flex;align-items:center;justify-content:center;font-size:44px;border:1px solid var(--line)}
+.slot-photo .emo{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
+.slot-photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.slot-photo .x{position:absolute;top:6px;right:6px;margin-left:0;background:rgba(255,255,255,.92);
+  box-shadow:0 1px 4px rgba(0,0,0,.18);z-index:2}
+.slot-photo .x:hover{background:var(--danger);color:#fff}
+.x{margin-left:auto;border:0;background:#f2f2f7;color:#8e8e93;width:24px;height:24px;border-radius:50%;cursor:pointer;font-size:15px;line-height:1;flex:none;transition:.15s}
+.x:hover{background:#e5e5ea;color:#1d1d1f}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:22px}
+.btn{font-family:inherit;font-size:14px;padding:10px 18px;border-radius:11px;border:1px solid var(--line);background:#fff;color:var(--text);cursor:pointer;transition:.15s;font-weight:500}
+.btn:hover{background:#f5f5f7}
+.btn.primary{background:var(--text);color:#fff;border-color:var(--text)}
+.btn.primary:hover{opacity:.85}
+.btn:disabled{opacity:.45;cursor:default}
+.btn.danger{color:var(--danger);border-color:#ffd6d3}
+.btn.danger:hover{background:#fff2f1}
+.picker{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:16px;margin-bottom:22px}
+.picker-head{display:flex;flex-direction:column;gap:10px;margin-bottom:14px}
+.picker-head>span{font-weight:600;font-size:15px}
+.grid.mini{grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:10px}
+.grid.mini .thumb{font-size:26px}
+.grid.mini .brand{font-size:12.5px}
+.saved h3{font-size:15px;margin-bottom:12px}
+.saved-item{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:10px}
+.saved-head{display:flex;align-items:center}
+.saved-date{font-size:11.5px;color:var(--muted)}
+.saved-items{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.tag{background:#f2f2f7;border-radius:8px;padding:5px 10px;font-size:12px;color:#3a3a3c}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:20px}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:16px}
+.kpi .k{font-size:12px;color:var(--muted)}
+.kpi .v{font-size:24px;font-weight:700;margin-top:4px;font-variant-numeric:tabular-nums}
+.panel{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:18px;margin-bottom:16px}
+.panel h3{font-size:15px;margin-bottom:14px}
+.bar-row{display:grid;grid-template-columns:120px 1fr 96px;gap:12px;align-items:center;margin-bottom:9px;font-size:13px}
+.bar-row>span:first-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar{height:8px;background:#f0f0f4;border-radius:999px;overflow:hidden}
+.bar>i{display:block;height:100%;background:linear-gradient(90deg,#0a84ff,#5ac8fa);border-radius:999px}
+.bar-row .num{text-align:right;color:var(--muted);font-variant-numeric:tabular-nums;font-size:12px}
+.hint{font-size:12.5px;color:var(--muted);background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin-bottom:16px}
+.backup{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:-4px 0 18px}
+.backup .btn{font-size:13px;padding:8px 14px}
+.backup .tip{font-size:12px;color:var(--muted);display:inline-flex;align-items:center;gap:6px}
+.link{color:var(--accent);cursor:pointer;text-decoration:none;font-weight:500}
+.link:hover{text-decoration:underline}
+/* 品牌全量面板：可滚动 */
+.panel-scroll{max-height:520px;overflow-y:auto;padding-right:6px}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.42);display:none;align-items:center;justify-content:center;z-index:100;padding:16px}
+.modal.show{display:flex}
+.modal-card{background:#fff;border-radius:20px;padding:22px;width:100%;max-width:460px;max-height:90vh;overflow:auto;
+  box-shadow:0 20px 60px rgba(0,0,0,.22)}
+.modal-card h3{font-size:17px;margin-bottom:18px}
+.form-row{display:flex;flex-direction:column;gap:6px;margin-bottom:13px}
+.form-row label{font-size:12.5px;color:var(--muted);font-weight:600}
+.form-row .input,.form-row .select{width:100%}
+.form-row input[type=file]{font-size:13px;color:var(--muted)}
+.form-row.two-col{flex-direction:row;gap:12px}
+.form-row.two-col>div{flex:1;display:flex;flex-direction:column;gap:6px;min-width:0}
+.preview{width:100px;height:100px;border-radius:12px;object-fit:cover;margin-top:8px;display:none;border:1px solid var(--line)}
+.modal-actions{display:flex;gap:10px;justify-content:flex-end;margin-top:20px}
+.tag-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;max-height:132px;overflow:auto}
+.tag-chip{border:1px solid var(--line);background:#fff;color:#3a3a3c;padding:4px 10px;border-radius:999px;font-size:12px;cursor:pointer;font-family:inherit;transition:.15s}
+.tag-chip:hover{border-color:#c7c7cc}
+.tag-chip.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.cat-manage-list{max-height:48vh;overflow:auto;margin:0 -4px 4px;padding:0 4px}
+.cat-row{display:flex;gap:8px;align-items:center;margin-bottom:10px}
+.cat-row .cat-name{flex:1;min-width:0}
+.cat-row .cat-layer{width:92px;flex:none}
+.cat-row .cat-del{flex:none;font-size:12px;padding:8px 10px}
+.cat-add{display:flex;gap:8px;align-items:center;margin-top:14px;padding-top:14px;border-top:1px solid var(--line);flex-wrap:wrap}
+.cat-add .input{flex:1;min-width:110px}
+.cat-add .select{width:92px;flex:none}
+.cat-add .btn{flex:none}
+/* ===== MOODBOARD 整页 ===== */
+.mb-page-wrap{display:flex;flex-direction:column;gap:10px}
+.mb-page-head{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:12.5px;color:var(--muted);padding:0 2px;flex-wrap:wrap}
+.mb-page-head .mb-hint{display:inline-flex;align-items:center;gap:6px}
+.mb-status{color:var(--accent);font-variant-numeric:tabular-nums;min-height:1em}
+.mb-page{width:100%;min-height:calc(100vh - 210px);resize:vertical;font-family:inherit;font-size:15px;line-height:1.8;
+  border:1px solid var(--line);border-radius:var(--radius);padding:18px 20px;background:#fff;color:var(--text);
+  outline:none;transition:.15s;white-space:pre-wrap;word-break:break-word;tab-size:2}
+.mb-page:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(10,132,255,.12)}
+@media (max-width:600px){
+  .grid{grid-template-columns:repeat(auto-fill,minmax(126px,1fr));gap:10px}
+  .thumb{font-size:28px}
+  .slots{grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+  .slot-photo{font-size:36px}
+  .topbar-inner{gap:10px}.logo{font-size:15px}.tab{padding:6px 11px;font-size:13px}
+  .bar-row{grid-template-columns:84px 1fr 78px;gap:8px}
+  .backup .btn{font-size:12.5px;padding:7px 12px}
+  .cam,.del,.edit{width:23px;height:23px;font-size:11.5px}
+  .cat-row .cat-layer,.cat-add .select{width:78px}
+  .brandSel,.tagSel,.sortSel{font-size:12.5px;padding:7px 10px}
+  .mb-page{min-height:calc(100vh - 220px);padding:14px 16px;font-size:14.5px}
+  .panel-scroll{max-height:440px}
+}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap topbar-inner">
+    <div class="logo">👗 我的衣橱</div>
+    <nav class="tabs">
+      <button class="tab active" data-view="wardrobe">衣橱</button>
+      <button class="tab" data-view="outfit">搭配</button>
+      <button class="tab" data-view="stats">统计</button>
+      <button class="tab" data-view="moodboard">MOODBOARD</button>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <section id="view-wardrobe" class="view active">
+    <div class="hint" id="imgHint">📷 点击卡片右上角相机按钮上传照片，会自动裁剪成 400×400 保存在本机，刷新不丢。</div>
+    <div class="backup">
+      <button class="btn primary" id="btnAdd">➕ 新增单品</button>
+      <button class="btn" id="btnExport">📦 导出备份</button>
+      <button class="btn" id="btnImport">📥 导入备份</button>
+      <input type="file" id="importFile" accept=".json,.gz,.json.gz,application/json,application/gzip" style="display:none">
+      <span class="tip" id="deletedTip"></span>
+    </div>
+    <div class="filters">
+      <input id="search" class="input" type="search" placeholder="搜索品牌 / 品类 / 年份 / 尺码 / 标签…">
+      <div class="row" style="gap:8px;align-items:flex-start">
+        <div class="chips" id="catChips" style="flex:1"></div>
+        <button class="btn" id="btnManageCats" style="flex:none;font-size:12.5px;padding:6px 12px">⚙️ 品类</button>
+      </div>
+      <div class="row">
+        <select id="brandSel" class="select brandSel"></select>
+        <select id="tagSel" class="select tagSel"></select>
+        <select id="sortSel" class="select sortSel">
+          <option value="default">默认排序</option>
+          <option value="price-desc">价格从高到低</option>
+          <option value="price-asc">价格从低到高</option>
+          <option value="cat">按品类</option>
+          <option value="year">按年份（新→旧）</option>
+        </select>
+        <div class="count" id="count"></div>
+      </div>
+    </div>
+    <div class="grid" id="grid"></div>
+  </section>
+
+  <section id="view-outfit" class="view">
+    <div class="slots" id="slots"></div>
+    <div class="actions">
+      <button class="btn primary" id="btnRandom">🎲 随机一套</button>
+      <button class="btn" id="btnClear">清空</button>
+      <button class="btn" id="btnSave">💾 保存这套</button>
+    </div>
+    <div class="picker">
+      <div class="picker-head">
+        <span>点单品加入搭配（自动进入对应层）</span>
+        <div class="row" style="gap:10px">
+          <select id="pickerBrandSel" class="select" style="min-width:150px;flex:none;font-size:13px;padding:7px 10px"></select>
+          <select id="pickerTagSel" class="select" style="min-width:150px;flex:none;font-size:13px;padding:7px 10px"></select>
+        </div>
+        <div class="chips" id="pickerChips"></div>
+      </div>
+      <div class="grid mini" id="pickerGrid"></div>
+    </div>
+    <div class="saved">
+      <h3>已保存的搭配</h3>
+      <div id="savedList"></div>
+    </div>
+  </section>
+
+  <section id="view-stats" class="view">
+    <div class="kpis" id="kpis"></div>
+    <div class="panel"><h3>按品类</h3><div id="catStats"></div></div>
+    <div class="panel"><h3>按年份</h3><div id="yearStats"></div></div>
+    <div class="panel"><h3 id="brandStatsTitle">按品牌</h3><div id="brandStats" class="panel-scroll"></div></div>
+  </section>
+
+  <section id="view-moodboard" class="view">
+    <div class="mb-page-wrap">
+      <div class="mb-page-head">
+        <span class="mb-hint">✍️ 整页随手记 · 输入后自动保存到本机</span>
+        <span class="mb-status" id="mbStatus"></span>
+      </div>
+      <textarea id="mbPage" class="mb-page" placeholder="写点什么…灵感、搭配想法、购物清单、穿搭笔记都可以。"></textarea>
+    </div>
+  </section>
+</main>
+
+<div class="modal" id="addModal">
+  <div class="modal-card">
+    <h3 id="modalTitle">新增单品</h3>
+    <div class="form-row"><label>品类</label><select id="fCat" class="select"></select></div>
+    <div class="form-row">
+      <label>品牌</label>
+      <input id="fBrand" class="input" list="brandList" placeholder="例如 D5OVE">
+      <datalist id="brandList"></datalist>
+    </div>
+    <div class="form-row two-col">
+      <div><label>价格（元）</label><input id="fPrice" class="input" type="number" min="0" inputmode="numeric" placeholder="例如 299"></div>
+      <div><label>尺码（可留空）</label><input id="fSize" class="input" type="text" placeholder="S / M / L / 42"></div>
+    </div>
+    <div class="form-row"><label>年份（可留空）</label><input id="fYear" class="input" type="number" min="2000" max="2100" inputmode="numeric" placeholder="例如 2026"></div>
+    <div class="form-row">
+      <label>标签（可多选）</label>
+      <input id="fTags" class="input" type="text" placeholder="例如 功能性, 运动">
+      <div class="tag-chips" id="fTagChips"></div>
+    </div>
+    <div class="form-row">
+      <label>图片（可选，自动裁剪 400×400）</label>
+      <input id="fImg" type="file" accept="image/*">
+      <img id="fPreview" class="preview" alt="">
+      <button class="btn danger" id="fRemoveImg" style="display:none;margin-top:8px;font-size:12px;padding:6px 10px;align-self:flex-start">移除当前图片</button>
+    </div>
+    <div class="modal-actions">
+      <button class="btn" id="fCancel">取消</button>
+      <button class="btn primary" id="fSave">保存</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="catModal">
+  <div class="modal-card">
+    <h3>管理品类</h3>
+    <div class="cat-manage-list" id="catManageList"></div>
+    <div class="cat-add">
+      <input id="newCatName" class="input" placeholder="新品类名称">
+      <select id="newCatLayer" class="select"></select>
+      <button class="btn primary" id="btnAddCat">添加</button>
+    </div>
+    <div class="modal-actions"><button class="btn" id="catClose">完成</button></div>
+  </div>
+</div>
+
+<script>
+(function(){
+'use strict';
+
+/* ===== 内置数据 ===== */
+const RAW = [
+  ['短袖','BPCALL',140,2020],['短袖','NOFAITH',55,2020],['短袖','VMCL',118,2020],['短袖','PSYCHO21',184,2020],
+  ['短袖','LIFEGOESON',80,2024],['短袖','LIFEGOESON',50,2024],['短袖','LIFEGOESON',80,2024],['短袖','LIFEGOESON',80,2024],['短袖','LIFEGOESON',120,2024],
+  ['短袖','LIFEGOESON',118,2020],['短袖','LIFEGOESON',86,2020],['短袖','D5OVE',286,2020],
+  ['短袖','PSYCHO21',179,2023],['短袖','PSYCHO21',184,2023],['短袖','D5OVE',290,2024],['短袖','LIFEGOESON',75,2024],
+  ['短袖','YEEZY GAP',210,2025],['短袖','LIFEGOESON',116,2025],
+  ['短袖','SOD',363,2023],['短袖','WHO',99,2026],['短袖','Terrawear',120,2026],['短袖','REINDEE LUSION',125,2026],['短袖','D5OVE',165,2026],['短袖','D5OVE',200,2026],['短袖','D5OVE',275,2026],
+  ['长袖','IDLT',84,2020],['长袖','SPTF',117,2026],['长袖','VMCL',153,2026],
+  ['马甲','LIFEGOESON',220,2024],['马甲','LIFEGOESON',355,2025],['马甲','LIFEGOESON',290,2024],['马甲','SOUTHFINESS',99,2024],
+  ['衬衫','D5OVE',483,2024],
+  ['毛衣','存世',337,2023],['毛衣','VMCL',233,2023],
+  ['功能性','NIKE',180,2023],['功能性','LIMPIDOCULUS',259,2024],['功能性','LIFEGOESON',80,2024],['功能性','ANTA',574,2024],['功能性','REINDEE LUSION',345,2026],['功能性','迪卡侬',69,2020],['功能性','ANTA',114,2024],
+  ['HOODIE','D5OVE',390,2020],['HOODIE','PUR2',290,2023],['HOODIE','LIFEGOESON',70,2024],['HOODIE','D5OVE',505,2024],['HOODIE','D5OVE',390,2025],['HOODIE','WHO',99,2026],
+  ['ZIP-UP','SOUTHFINESS',299,2020],['ZIP-UP','ESOTERIC',264,2024],['ZIP-UP','LIFEGOESON',159,2024],['ZIP-UP','DND4DES',200,2026],['ZIP-UP','EXITMODE',249,2026],['ZIP-UP','共生效应',250,2026],['ZIP-UP','SOD',328,2026],['ZIP-UP','EQLZ',235,2026],
+  ['西装夹克','LIFEGOESON',167,2020],['西装夹克','LIFEGOESON',193,2023],['西装夹克','LIFEGOESON',90,2024],['西装夹克','LIFEGOESON',80,2024],
+  ['夹克','芸蚁',580,2024],['夹克','LIFEGOESON',120,2024],['夹克','存世',630,2024],['夹克','SOD',427,2026],['夹克','D5OVE',440,2026],
+  ['bomber','LIFEGOESON',400,2020],['bomber','D5OVE',730,2020],['bomber','LIFEGOESON',260,2024],['bomber','LIFEGOESON',350,2025],
+  ['厚外套','NANS',680,null],['厚外套','LIBERAFIT',627,2024],['厚外套','VMCL',365,2025],['厚外套','D5OVE',576,2025],['厚外套','存世',439,2025],['厚外套','共生效应',560,2026],
+  ['长裤','D5OVE',380,2020],['长裤','NANS',260,2023],['长裤','NANS',241,2023],['长裤','存世',249,2024],['长裤','SPTF',204,2024],
+  ['长裤','LIFEGOESON',150,2024],['长裤','COA',154,2025],['长裤','蕉内',275,2025],['长裤','LIFEGOESON',134,2025],['长裤','SIMPLE PROJECT',230,2026],['长裤','Anniehall',180,2026],['长裤','EQLZ',155,2026],
+  ['BELT','LIFEGOESON',100,2024],['BELT','PUR2',337,2024],['BELT','LIFEGOESON',100,2024],['BELT','MERWORKS',382,2024],['BELT','VMCL',249,2025],['BELT','VMCL',175,2026],['BELT','RECORDS INC',230,2026],
+  ['短裤','D5OVE',238,2020],['短裤','SOUTHFINESS',96,2024],['短裤','SolitaryClimber',236,2024],['短裤','LIFEGOESON',80,2024],['短裤','LIFEGOESON',134,2025],['短裤','LIFEGOESON',115,2025],['短裤','D5OVE',290,2025],
+  ['七/八分裤','Yausye',212,2026],['七/八分裤','D5OVE',390,2026],['七/八分裤','SOULDIVE',230,2026],
+  ['鞋','D5OVE',1000,2020],['鞋','Kami anger',530,2020],['鞋','CONVERSE',574,2023],['鞋','OkayThxBye',486,2023],['鞋','LINING',450,2024],['鞋','DREAMBOX',780,2025],
+  ['鞋','LINING',283,2024],['鞋','NIKE',506,2024],['鞋','DREAMBOX',798,2024],['鞋','LINING',388,2025],['鞋','LINING',349,2025],
+  ['鞋','ADIDAS',450,2026],['鞋','LINING',440,2026],['鞋','ADIDAS',465,2026],['鞋','ANTA',300,2026],
+  ['运动','LINING',160,2020],['运动','EQLZ',68,2025],['运动','EQLZ-L',149,2025],['运动','PSA',89,2025],['运动','EQLZ',140,2026],['运动','EQLZ-XL',90,2025],['运动','EQLZ',165,2025],['运动','特步',110,2026],
+  ['篮球鞋','LINING',400,2020],['篮球鞋','LINING',300,2020],['篮球鞋','LINING',330,2020],['篮球鞋','LINING',310,2020],['篮球鞋','LINING',520,2020],
+  ['配件','REGEN ZONE',95,2026],['配件','PUR2',150,2026],['配件','RECORDS INC',179,2026],['配件','RECORDS INC',330,2026]
+];
+
+const DEFAULT_CATS = ['短袖','长袖','马甲','衬衫','毛衣','功能性','HOODIE','ZIP-UP','西装夹克','夹克','bomber','厚外套','长裤','短裤','七/八分裤','BELT','鞋','运动','篮球鞋','帽子','包','配件'];
+const DEFAULT_LAYER = {
+  '短袖':'里层','长袖':'里层','衬衫':'里层','毛衣':'里层',
+  '马甲':'中间层','功能性':'中间层','HOODIE':'中间层','ZIP-UP':'中间层','西装夹克':'中间层','夹克':'中间层','bomber':'中间层',
+  '厚外套':'外层',
+  '长裤':'下装','短裤':'下装','七/八分裤':'下装',
+  '鞋':'鞋','运动':'鞋','篮球鞋':'鞋',
+  '帽子':'帽子','包':'包','BELT':'配饰','配件':'配饰'
+};
+const DEFAULT_TAGS = ['运动','功能性','跑步','篮球'];
+const TAG_RULES = { '功能性':['功能性'], '运动':['运动'], '篮球鞋':['运动','篮球'] };
+
+const EMOJI = {'短袖':'👕','长袖':'👕','马甲':'🦺','衬衫':'👔','毛衣':'🧶','功能性':'🧥',
+  'HOODIE':'🧥','ZIP-UP':'🧥','西装夹克':'🥼','夹克':'🧥','bomber':'🧥','厚外套':'🧥',
+  '长裤':'👖','短裤':'🩳','七/八分裤':'👖','BELT':'🧷','鞋':'👟','运动':'👟','篮球鞋':'🏀',
+  '帽子':'🧢','包':'👜','配件':'🎒'};
+const SLOTS = ['里层','中间层','外层','下装','鞋','帽子','包','配饰'];
+
+/* ===== 品类 ===== */
+var categories = [], catNames = [], catLayerMap = {};
+function defaultCategories(){ return DEFAULT_CATS.map(function(n){ return { name:n, layer: DEFAULT_LAYER[n] || '配饰' }; }); }
+function loadCategories(){
+  try{
+    var v = JSON.parse(localStorage.getItem('wardrobe_categories_v1')||'null');
+    if(Array.isArray(v) && v.length){
+      var c = v.filter(function(x){ return x && typeof x.name === 'string' && x.name; })
+        .map(function(x){ return { name:x.name, layer: SLOTS.indexOf(x.layer) > -1 ? x.layer : '配饰' }; });
+      if(c.length) return c;
+    }
+  }catch(e){}
+  return defaultCategories();
+}
+function saveCategories(){ try{ localStorage.setItem('wardrobe_categories_v1', JSON.stringify(categories)); }catch(e){} }
+function refreshCatIndex(){
+  catNames = categories.map(function(c){ return c.name; });
+  catLayerMap = {};
+  categories.forEach(function(c){ catLayerMap[c.name] = c.layer || '配饰'; });
+}
+
+/* ===== 数据层 ===== */
+var ITEMS = [], ITEM_MAP = {}, BRAND_COUNT = {}, BRANDS = [], TAG_COUNT = {}, TAGS = [];
+var customItems = [], deletedIds = [], edits = {};
+
+/* ===== MOODBOARD 整页文本 ===== */
+var moodText = '';
+var moodSaveTimer = null;
+var MOOD_TEXT_KEY = 'wardrobe_moodboard_text_v1';
+
+function loadMoodText(){
+  try{
+    var v = localStorage.getItem(MOOD_TEXT_KEY);
+    if(typeof v === 'string') return v;
+  }catch(e){}
+  try{
+    var arr = JSON.parse(localStorage.getItem('wardrobe_moodboard_v1')||'[]');
+    if(Array.isArray(arr) && arr.length){
+      return arr.map(function(m){
+        var title = (m && m.title) ? m.title : '';
+        var t = (m && m.text) ? m.text : '';
+        return (title ? title + '\n' : '') + t;
+      }).join('\n\n---\n\n');
+    }
+  }catch(e){}
+  return '';
+}
+function saveMoodText(t){
+  moodText = t;
+  try{ localStorage.setItem(MOOD_TEXT_KEY, t); }catch(e){}
+}
+function initMoodPage(){
+  moodText = loadMoodText();
+  var el = document.getElementById('mbPage');
+  if(el) el.value = moodText;
+  var status = document.getElementById('mbStatus');
+  if(status && moodText.trim()) status.textContent = '已载入本机内容';
+}
+
+function loadCustom(){ try{ return JSON.parse(localStorage.getItem('wardrobe_custom_v1')||'[]'); }catch(e){ return []; } }
+function saveCustom(){ try{ localStorage.setItem('wardrobe_custom_v1', JSON.stringify(customItems)); }catch(e){} }
+function loadDeleted(){ try{ var v = JSON.parse(localStorage.getItem('wardrobe_deleted_v1')||'[]'); return Array.isArray(v)?v:[]; }catch(e){ return []; } }
+function saveDeleted(){ try{ localStorage.setItem('wardrobe_deleted_v1', JSON.stringify(deletedIds)); }catch(e){} }
+function loadEdits(){ try{ return JSON.parse(localStorage.getItem('wardrobe_edits_v1')||'{}'); }catch(e){ return {}; } }
+function saveEdits(){ try{ localStorage.setItem('wardrobe_edits_v1', JSON.stringify(edits)); }catch(e){} }
+
+function normTags(arr){
+  if(!Array.isArray(arr)) return [];
+  var out = [];
+  arr.forEach(function(t){
+    if(typeof t === 'string'){ t = t.trim(); if(t && out.indexOf(t) === -1) out.push(t); }
+  });
+  return out;
+}
+function nextCustomId(){
+  var max = 9999;
+  customItems.forEach(function(i){ if(i.id > max) max = i.id; });
+  return max + 1;
+}
+function rebuildItems(){
+  var base = RAW.map(function(r,i){
+    var tags = normTags(r[6]);
+    if(!tags.length && TAG_RULES[r[0]]) tags = TAG_RULES[r[0]].slice();
+    var it = { id:i, cat:r[0], brand:r[1], price:r[2], year:r[3], img:r[4]||'', size:r[5]||'', tags:tags, builtin:true };
+    var e = edits[i];
+    if(e){
+      if(e.cat != null) it.cat = e.cat;
+      if(e.brand != null) it.brand = e.brand;
+      if(e.price != null) it.price = e.price;
+      if('year' in e) it.year = e.year;
+      if('size' in e) it.size = e.size;
+      if('tags' in e) it.tags = normTags(e.tags);
+    }
+    it.layer = catLayerMap[it.cat] || '配饰';
+    return it;
+  }).filter(function(i){ return deletedIds.indexOf(i.id) === -1; });
+
+  ITEMS = base.concat(customItems.map(function(i){
+    var c = Object.assign({}, i);
+    c.size = c.size || '';
+    c.tags = normTags(c.tags);
+    c.layer = catLayerMap[c.cat] || '配饰';
+    c.builtin = false;
+    return c;
+  }));
+
+  ITEM_MAP = {};
+  ITEMS.forEach(function(i){ ITEM_MAP[i.id] = i; });
+  BRAND_COUNT = {};
+  ITEMS.forEach(function(i){ BRAND_COUNT[i.brand] = (BRAND_COUNT[i.brand]||0) + 1; });
+  BRANDS = Object.keys(BRAND_COUNT).sort(function(a,b){
+    return BRAND_COUNT[b]-BRAND_COUNT[a] || a.localeCompare(b,'zh-CN');
+  });
+  TAG_COUNT = {};
+  ITEMS.forEach(function(i){ (i.tags||[]).forEach(function(t){ TAG_COUNT[t] = (TAG_COUNT[t]||0) + 1; }); });
+  TAGS = Object.keys(TAG_COUNT).sort(function(a,b){
+    var ai = DEFAULT_TAGS.indexOf(a), bi = DEFAULT_TAGS.indexOf(b);
+    if(ai > -1 || bi > -1){
+      if(ai > -1 && bi > -1) return ai - bi;
+      return ai > -1 ? -1 : 1;
+    }
+    return TAG_COUNT[b]-TAG_COUNT[a] || a.localeCompare(b,'zh-CN');
+  });
+}
+function byId(id){ return ITEM_MAP[id]; }
+function ensureCategoriesForItems(){
+  var map = {};
+  categories.forEach(function(c){ map[c.name] = 1; });
+  var added = false;
+  ITEMS.forEach(function(i){
+    if(i.cat && !map[i.cat]){ categories.push({ name:i.cat, layer:i.layer || '配饰' }); map[i.cat] = 1; added = true; }
+  });
+  if(added){ refreshCatIndex(); saveCategories(); rebuildItems(); }
+}
+function allTags(){
+  var set = {};
+  DEFAULT_TAGS.forEach(function(t){ set[t] = 1; });
+  TAGS.forEach(function(t){ set[t] = 1; });
+  return Object.keys(set).sort(function(a,b){
+    var ai = DEFAULT_TAGS.indexOf(a), bi = DEFAULT_TAGS.indexOf(b);
+    if(ai > -1 || bi > -1){
+      if(ai > -1 && bi > -1) return ai - bi;
+      return ai > -1 ? -1 : 1;
+    }
+    return a.localeCompare(b,'zh-CN');
+  });
+}
+function tagCount(t){ return TAG_COUNT[t] || 0; }
+
+/* ===== 工具 ===== */
+function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g, function(c){
+  return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
+}); }
+function hueOf(str){ var h=0; for(var i=0;i<str.length;i++) h=(h*31+str.charCodeAt(i))%360; return h; }
+function thumbStyle(item){
+  var h = hueOf(item.brand);
+  return 'background:linear-gradient(135deg,hsl('+h+',72%,93%),hsl('+((h+38)%360)+',70%,87%))';
+}
+function loadOutfits(){ try{ return JSON.parse(localStorage.getItem('wardrobe_outfits')||'[]'); }catch(e){ return []; } }
+function saveOutfits(list){ try{ localStorage.setItem('wardrobe_outfits', JSON.stringify(list)); }catch(e){} }
+function pad2(n){ return (n<10?'0':'') + n; }
+
+/* ===== 图片存储 ===== */
+var DB_NAME='wardrobe_imgs', STORE='imgs', _db=null, imgMap = {};
+function openDB(){
+  if(_db) return Promise.resolve(_db);
+  return new Promise(function(res, rej){
+    if(!('indexedDB' in window)) return rej(new Error('浏览器不支持 IndexedDB'));
+    var r = indexedDB.open(DB_NAME, 1);
+    r.onupgradeneeded = function(){ r.result.createObjectStore(STORE); };
+    r.onsuccess = function(){ _db = r.result; res(_db); };
+    r.onerror = function(){ rej(r.error); };
+  });
+}
+function loadImages(){
+  return openDB().then(function(db){
+    return new Promise(function(res){
+      var out = {};
+      var req = db.transaction(STORE,'readonly').objectStore(STORE).openCursor();
+      req.onsuccess = function(){
+        var c = req.result;
+        if(c){ out[c.key] = URL.createObjectURL(c.value); c.continue(); } else res(out);
+      };
+      req.onerror = function(){ res(out); };
+    });
+  }).catch(function(e){ return {}; });
+}
+function putImage(id, blob){
+  return openDB().then(function(db){
+    return new Promise(function(res, rej){
+      var tx = db.transaction(STORE,'readwrite');
+      tx.objectStore(STORE).put(blob, String(id));
+      tx.oncomplete = res;
+      tx.onerror = function(){ rej(tx.error); };
+    });
+  });
+}
+function delImage(id){
+  return openDB().then(function(db){
+    return new Promise(function(res){
+      var tx = db.transaction(STORE,'readwrite');
+      tx.objectStore(STORE).delete(String(id));
+      tx.oncomplete = res; tx.onerror = res;
+    });
+  });
+}
+function compressImage(file, size){
+  size = size || 400;
+  return new Promise(function(res, rej){
+    var url = URL.createObjectURL(file);
+    var im = new Image();
+    im.onload = function(){
+      var c = document.createElement('canvas');
+      c.width = c.height = size;
+      var ctx = c.getContext('2d');
+      var s = Math.min(im.width, im.height);
+      var sx = (im.width - s) / 2, sy = (im.height - s) / 2;
+      ctx.drawImage(im, sx, sy, s, s, 0, 0, size, size);
+      c.toBlob(function(b){ URL.revokeObjectURL(url); b ? res(b) : rej(new Error('导出失败')); }, 'image/jpeg', 0.85);
+    };
+    im.onerror = function(){ URL.revokeObjectURL(url); rej(new Error('图片读取失败')); };
+    im.src = url;
+  });
+}
+
+/* ===== 状态 ===== */
+function emptyOutfit(){ var o = {}; SLOTS.forEach(function(s){ o[s] = null; }); return o; }
+var state = {
+  view:'wardrobe',
+  search:'', cat:'全部', brand:'全部', tag:'全部', sort:'default',
+  pickerCat:'全部', pickerBrand:'全部', pickerTag:'全部',
+  outfit: emptyOutfit()
+};
+
+/* ===== 卡片渲染 ===== */
+function thumbHtml(item, cls){
+  var url = imgMap[item.id] || item.img || '';
+  return '<div class="thumb'+(cls?' '+cls:'')+'" style="'+thumbStyle(item)+'">'
+    + '<span class="emo">'+(EMOJI[item.cat]||'👕')+'</span>'
+    + (url ? '<img src="'+esc(url)+'" alt="" loading="lazy" onerror="this.remove()">' : '')
+    + '</div>';
+}
+function sizeTag(item){ return item.size ? '<span class="size-tag">'+esc(item.size)+'</span>' : ''; }
+function tagsHtml(item){
+  var tags = item.tags || [];
+  if(!tags.length) return '';
+  var show = tags.slice(0,3), extra = tags.length - show.length;
+  return '<div class="tag-line">' + show.map(function(t){
+    return '<span class="mini-tag" title="'+esc(t)+'">'+esc(t)+'</span>';
+  }).join('') + (extra > 0 ? '<span class="mini-tag more">+'+extra+'</span>' : '') + '</div>';
+}
+function itemCard(item){
+  var has = !!(imgMap[item.id] || item.img);
+  return '<div class="item" data-id="'+item.id+'">'
+    + thumbHtml(item)
+    + '<div class="tools">'
+    +   '<button class="cam'+(has?' has-img':'')+'" data-cam="'+item.id+'" title="上传/替换图片（Shift+点击删除图）">📷</button>'
+    +   '<button class="edit" data-edit-item="'+item.id+'" title="编辑">✏️</button>'
+    +   '<button class="del" data-del-item="'+item.id+'" title="删除">🗑</button>'
+    + '</div>'
+    + '<div class="brand">'+esc(item.brand)+sizeTag(item)+'</div>'
+    + '<div class="sub">'+esc(item.cat)+(item.year?' · '+item.year:'')+'</div>'
+    + tagsHtml(item)
+    + '<div class="price">¥'+item.price+'</div>'
+    + '</div>';
+}
+
+/* ===== 衣橱页渲染 ===== */
+function renderCatChips(){
+  if(catNames.indexOf(state.cat) === -1) state.cat = '全部';
+  var all = ['全部'].concat(catNames);
+  document.getElementById('catChips').innerHTML = all.map(function(c){
+    return '<button class="chip '+(state.cat===c?'active':'')+'" data-cat="'+esc(c)+'">'+esc(c)+'</button>';
+  }).join('');
+}
+function renderBrandSel(){
+  if(state.brand !== '全部' && BRANDS.indexOf(state.brand) === -1) state.brand = '全部';
+  document.getElementById('brandSel').innerHTML = '<option value="全部">全部品牌</option>'
+    + BRANDS.map(function(b){
+        return '<option value="'+esc(b)+'" '+(state.brand===b?'selected':'')+'>'+esc(b)+' ('+BRAND_COUNT[b]+')</option>';
+      }).join('');
+}
+function renderTagSel(){
+  var list = allTags();
+  if(state.tag !== '全部' && list.indexOf(state.tag) === -1) state.tag = '全部';
+  document.getElementById('tagSel').innerHTML = '<option value="全部">全部标签</option>'
+    + list.map(function(t){
+        return '<option value="'+esc(t)+'" '+(state.tag===t?'selected':'')+'>'+esc(t)+' ('+tagCount(t)+')</option>';
+      }).join('');
+}
+function currentItems(){
+  var list = ITEMS.slice();
+  if(state.cat !== '全部') list = list.filter(function(i){ return i.cat === state.cat; });
+  if(state.brand !== '全部') list = list.filter(function(i){ return i.brand === state.brand; });
+  if(state.tag !== '全部') list = list.filter(function(i){ return (i.tags||[]).indexOf(state.tag) > -1; });
+  if(state.search){
+    var q = state.search.trim().toLowerCase();
+    list = list.filter(function(i){
+      return (i.brand+' '+i.cat+' '+(i.year||'')+' '+(i.size||'')+' '+(i.tags||[]).join(' ')).toLowerCase().indexOf(q) > -1;
+    });
+  }
+  if(state.sort === 'price-desc') list.sort(function(a,b){ return b.price - a.price; });
+  else if(state.sort === 'price-asc') list.sort(function(a,b){ return a.price - b.price; });
+  else if(state.sort === 'cat') list.sort(function(a,b){ return catNames.indexOf(a.cat) - catNames.indexOf(b.cat) || b.price - a.price; });
+  else if(state.sort === 'year') list.sort(function(a,b){ return (b.year||0) - (a.year||0) || catNames.indexOf(a.cat) - catNames.indexOf(b.cat); });
+  return list;
+}
+function renderWardrobe(){
+  var list = currentItems();
+  document.getElementById('grid').innerHTML = list.length ? list.map(itemCard).join('') : '<div class="empty-tip">没有符合条件的单品</div>';
+  document.getElementById('count').textContent = '共 ' + list.length + ' 件';
+}
+function renderDeletedTip(){
+  var el = document.getElementById('deletedTip');
+  if(!deletedIds.length){ el.innerHTML = ''; return; }
+  el.innerHTML = '已隐藏 ' + deletedIds.length + ' 件 · <span class="link" id="restoreLink">恢复全部</span>';
+  document.getElementById('restoreLink').onclick = function(){
+    if(!confirm('恢复全部 ' + deletedIds.length + ' 件？')) return;
+    deletedIds = []; saveDeleted(); rebuildItems(); refreshAllUI();
+  };
+}
+
+/* ===== 搭配页渲染（独立筛选） ===== */
+function renderPickerChips(){
+  if(catNames.indexOf(state.pickerCat) === -1) state.pickerCat = '全部';
+  var all = ['全部'].concat(catNames);
+  document.getElementById('pickerChips').innerHTML = all.map(function(c){
+    return '<button class="chip '+(state.pickerCat===c?'active':'')+'" data-pcat="'+esc(c)+'">'+esc(c)+'</button>';
+  }).join('');
+}
+function renderPickerBrandSel(){
+  if(state.pickerBrand !== '全部' && BRANDS.indexOf(state.pickerBrand) === -1) state.pickerBrand = '全部';
+  document.getElementById('pickerBrandSel').innerHTML = '<option value="全部">全部品牌</option>'
+    + BRANDS.map(function(b){
+        return '<option value="'+esc(b)+'" '+(state.pickerBrand===b?'selected':'')+'>'+esc(b)+' ('+BRAND_COUNT[b]+')</option>';
+      }).join('');
+}
+function renderPickerTagSel(){
+  var list = allTags();
+  if(state.pickerTag !== '全部' && list.indexOf(state.pickerTag) === -1) state.pickerTag = '全部';
+  document.getElementById('pickerTagSel').innerHTML = '<option value="全部">全部标签</option>'
+    + list.map(function(t){
+        return '<option value="'+esc(t)+'" '+(state.pickerTag===t?'selected':'')+'>'+esc(t)+' ('+tagCount(t)+')</option>';
+      }).join('');
+}
+function pickerItems(){
+  var list = ITEMS.slice();
+  if(state.pickerCat !== '全部') list = list.filter(function(i){ return i.cat === state.pickerCat; });
+  if(state.pickerBrand !== '全部') list = list.filter(function(i){ return i.brand === state.pickerBrand; });
+  if(state.pickerTag !== '全部') list = list.filter(function(i){ return (i.tags||[]).indexOf(state.pickerTag) > -1; });
+  return list;
+}
+function renderPickerGrid(){
+  var list = pickerItems();
+  document.getElementById('pickerGrid').innerHTML = list.length ? list.map(itemCard).join('') : '<div class="empty-tip">没有符合筛选条件的单品</div>';
+}
+function renderPicker(){ renderPickerChips(); renderPickerBrandSel(); renderPickerTagSel(); renderPickerGrid(); }
+
+/* ===== 搭配槽位 ===== */
+function renderSlots(){
+  document.getElementById('slots').innerHTML = SLOTS.map(function(s){
+    var id = state.outfit[s];
+    var it = (id === null || id === undefined) ? null : byId(id);
+    if(!it) return '<div class="slot"><div class="slot-label">'+s+'</div><div class="slot-empty">未选择</div></div>';
+    var url = imgMap[it.id] || it.img || '';
+    return '<div class="slot filled"><div class="slot-label">'+s+'</div>'
+      + '<div class="slot-photo" style="'+thumbStyle(it)+'">'
+      +   '<span class="emo">'+(EMOJI[it.cat]||'👕')+'</span>'
+      +   (url ? '<img src="'+esc(url)+'" alt="" onerror="this.remove()">' : '')
+      +   '<button class="x" data-clear="'+s+'" title="移除">×</button>'
+      + '</div></div>';
+  }).join('');
+}
+function addToOutfit(item){ state.outfit[item.layer] = item.id; renderSlots(); }
+function randomOutfit(){
+  var byLayer = {};
+  ITEMS.forEach(function(i){ (byLayer[i.layer] = byLayer[i.layer] || []).push(i); });
+  function pick(a){ return a && a.length ? a[Math.floor(Math.random()*a.length)] : null; }
+  var r1=pick(byLayer['里层']),r2=pick(byLayer['中间层']),r3=pick(byLayer['外层']),
+      r4=pick(byLayer['下装']),r5=pick(byLayer['鞋']),r6=pick(byLayer['帽子']),
+      r7=pick(byLayer['包']),r8=pick(byLayer['配饰']);
+  state.outfit = {
+    '里层': r1 ? r1.id : null,
+    '中间层': (r2 && Math.random() < 0.75) ? r2.id : null,
+    '外层': (r3 && Math.random() < 0.25) ? r3.id : null,
+    '下装': r4 ? r4.id : null,
+    '鞋': r5 ? r5.id : null,
+    '帽子': (r6 && Math.random() < 0.5) ? r6.id : null,
+    '包': (r7 && Math.random() < 0.5) ? r7.id : null,
+    '配饰': (r8 && Math.random() < 0.4) ? r8.id : null
+  };
+  renderSlots();
+}
+function renderSaved(){
+  var outfits = loadOutfits();
+  var el = document.getElementById('savedList');
+  if(!outfits.length){ el.innerHTML = '<div style="color:#86868b;font-size:13px">还没有保存的搭配</div>'; return; }
+  el.innerHTML = outfits.map(function(o, idx){
+    var items = o.ids.map(byId).filter(Boolean);
+    var d = new Date(o.date);
+    var time = d.toLocaleString('zh-CN', {month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'});
+    return '<div class="saved-item"><div class="saved-head"><span class="saved-date">'+esc(time)+'</span>'
+      + '<button class="x" data-del="'+idx+'">×</button></div><div class="saved-items">'
+      + (items.length ? items.map(function(it){
+          return '<span class="tag">'+(EMOJI[it.cat]||'')+' '+esc(it.brand)+' '+esc(it.cat)+(it.size?' · '+esc(it.size):'')+' ¥'+it.price+'</span>';
+        }).join('') : '<span style="color:#86868b;font-size:12px">（单品已被删除）</span>')
+      + '</div></div>';
+  }).join('');
+}
+
+/* ===== 统计 ===== */
+function renderStats(){
+  var total = ITEMS.length;
+  var spend = ITEMS.reduce(function(s,i){ return s + i.price; }, 0);
+  var brandSet = {}; ITEMS.forEach(function(i){ brandSet[i.brand] = 1; });
+  document.getElementById('kpis').innerHTML = [
+    ['单品总数', total + ' 件'],
+    ['总花费', '¥' + spend.toLocaleString('en-US')],
+    ['平均单价', total ? '¥' + Math.round(spend/total) : '—'],
+    ['品牌数量', Object.keys(brandSet).length + ' 个']
+  ].map(function(k){ return '<div class="kpi"><div class="k">'+k[0]+'</div><div class="v">'+k[1]+'</div></div>'; }).join('');
+
+  var catMap = {};
+  ITEMS.forEach(function(i){ if(!catMap[i.cat]) catMap[i.cat]={count:0,sum:0}; catMap[i.cat].count++; catMap[i.cat].sum += i.price; });
+  var catRows = Object.keys(catMap).map(function(c){ return {name:c,count:catMap[c].count,sum:catMap[c].sum}; }).sort(function(a,b){ return b.sum - a.sum; });
+  var catMax = catRows.length ? catRows[0].sum : 1;
+  document.getElementById('catStats').innerHTML = catRows.map(function(r){
+    var w = Math.max(2, Math.round(r.sum/catMax*100));
+    return '<div class="bar-row"><span>'+esc(r.name)+'</span><div class="bar"><i style="width:'+w+'%"></i></div>'
+      + '<span class="num">'+r.count+'件 ¥'+r.sum.toLocaleString('en-US')+'</span></div>';
+  }).join('');
+
+  var yearMap = {};
+  ITEMS.forEach(function(i){
+    var y = (i.year == null || i.year === '') ? '未填' : String(i.year);
+    if(!yearMap[y]) yearMap[y]={count:0,sum:0};
+    yearMap[y].count++; yearMap[y].sum += i.price;
+  });
+  var yearRows = Object.keys(yearMap).map(function(y){ return {name:y,count:yearMap[y].count,sum:yearMap[y].sum}; })
+    .sort(function(a,b){
+      if(a.name === '未填') return 1;
+      if(b.name === '未填') return -1;
+      return Number(b.name) - Number(a.name);
+    });
+  var yearMax = yearRows.length ? Math.max.apply(null, yearRows.map(function(r){ return r.count; })) : 1;
+  document.getElementById('yearStats').innerHTML = yearRows.length ? yearRows.map(function(r){
+    var w = Math.max(4, Math.round(r.count/yearMax*100));
+    return '<div class="bar-row"><span>'+esc(r.name)+'</span><div class="bar"><i style="width:'+w+'%"></i></div>'
+      + '<span class="num">'+r.count+'件 ¥'+r.sum.toLocaleString('en-US')+'</span></div>';
+  }).join('') : '<div style="color:#86868b;font-size:13px">还没有单品</div>';
+
+  /* 按品牌：全部品牌，不再截断 */
+  var brandMap = {};
+  ITEMS.forEach(function(i){ if(!brandMap[i.brand]) brandMap[i.brand]={count:0,sum:0}; brandMap[i.brand].count++; brandMap[i.brand].sum += i.price; });
+  var brandRows = Object.keys(brandMap).map(function(b){ return {name:b,count:brandMap[b].count,sum:brandMap[b].sum}; })
+    .sort(function(a,b){ return b.count - a.count || b.sum - a.sum || a.name.localeCompare(b.name,'zh-CN'); });
+  var bMax = brandRows.length ? brandRows[0].count : 1;
+  var titleEl = document.getElementById('brandStatsTitle');
+  if(titleEl) titleEl.textContent = '按品牌（共 ' + brandRows.length + ' 个）';
+  document.getElementById('brandStats').innerHTML = brandRows.length ? brandRows.map(function(r){
+    var w = Math.max(4, Math.round(r.count/bMax*100));
+    return '<div class="bar-row"><span title="'+esc(r.name)+'">'+esc(r.name)+'</span><div class="bar"><i style="width:'+w+'%"></i></div>'
+      + '<span class="num">'+r.count+'件 ¥'+r.sum.toLocaleString('en-US')+'</span></div>';
+  }).join('') : '<div style="color:#86868b;font-size:13px">还没有单品</div>';
+}
+
+/* ===== 品类管理 ===== */
+var catModal = document.getElementById('catModal');
+var catManageList = document.getElementById('catManageList');
+var newCatName = document.getElementById('newCatName');
+var newCatLayer = document.getElementById('newCatLayer');
+
+function layerOptions(sel){
+  return SLOTS.map(function(s){ return '<option value="'+esc(s)+'"'+(s===sel?' selected':'')+'>'+esc(s)+'</option>'; }).join('');
+}
+function renderCatManageList(){
+  catManageList.innerHTML = categories.map(function(c,i){
+    return '<div class="cat-row" data-idx="'+i+'">'
+      + '<input class="input cat-name" data-idx="'+i+'" value="'+esc(c.name)+'">'
+      + '<select class="select cat-layer" data-idx="'+i+'">'+layerOptions(c.layer)+'</select>'
+      + '<button class="btn danger cat-del" data-idx="'+i+'">删除</button></div>';
+  }).join('');
+}
+function openCatModal(){
+  newCatName.value = '';
+  newCatLayer.innerHTML = layerOptions('配饰');
+  renderCatManageList();
+  catModal.classList.add('show');
+}
+function closeCatModal(){ catModal.classList.remove('show'); }
+function addCategory(name, layer){
+  name = (name||'').trim();
+  if(!name) return '请输入品类名称';
+  if(catLayerMap[name]) return '已有同名品类';
+  categories.push({ name:name, layer: layer || '配饰' });
+  refreshCatIndex(); saveCategories(); rebuildItems();
+  return '';
+}
+function renameCategory(oldName, newName){
+  newName = (newName||'').trim();
+  if(!newName) return '品类名称不能为空';
+  if(newName === oldName) return '';
+  if(catLayerMap[newName]) return '已有同名品类';
+  var cat = null;
+  for(var i=0;i<categories.length;i++){ if(categories[i].name === oldName){ cat = categories[i]; break; } }
+  if(!cat) return '品类不存在';
+  cat.name = newName;
+  refreshCatIndex();
+  RAW.forEach(function(r,i){
+    var cur = (edits[i] && edits[i].cat != null) ? edits[i].cat : r[0];
+    if(cur === oldName){ if(!edits[i]) edits[i] = {}; edits[i].cat = newName; }
+  });
+  customItems.forEach(function(it){ if(it.cat === oldName) it.cat = newName; });
+  saveEdits(); saveCustom(); saveCategories(); rebuildItems();
+  if(state.cat === oldName) state.cat = newName;
+  if(state.pickerCat === oldName) state.pickerCat = newName;
+  return '';
+}
+function changeCategoryLayer(name, layer){
+  var cat = null;
+  for(var i=0;i<categories.length;i++){ if(categories[i].name === name){ cat = categories[i]; break; } }
+  if(!cat) return;
+  cat.layer = layer;
+  refreshCatIndex(); saveCategories(); rebuildItems();
+}
+function deleteCategory(name){
+  if(categories.length <= 1) return '至少保留一个品类';
+  var idx = -1;
+  for(var i=0;i<categories.length;i++){ if(categories[i].name === name){ idx = i; break; } }
+  if(idx < 0) return '品类不存在';
+  var count = ITEMS.filter(function(i){ return i.cat === name; }).length;
+  if(count){
+    if(!confirm('「' + name + '」下有 ' + count + ' 件单品。\n\n删除后这些单品会变为「未分类」。继续？')) return '';
+    if(!catLayerMap['未分类']) categories.push({ name:'未分类', layer:'配饰' });
+    RAW.forEach(function(r,i){
+      var cur = (edits[i] && edits[i].cat != null) ? edits[i].cat : r[0];
+      if(cur === name){ if(!edits[i]) edits[i] = {}; edits[i].cat = '未分类'; }
+    });
+    customItems.forEach(function(it){ if(it.cat === name) it.cat = '未分类'; });
+    saveEdits(); saveCustom();
+  }
+  categories = categories.filter(function(c){ return c.name !== name; });
+  refreshCatIndex(); saveCategories(); rebuildItems();
+  if(state.cat === name) state.cat = '全部';
+  if(state.pickerCat === name) state.pickerCat = '全部';
+  return '';
+}
+catManageList.addEventListener('change', function(e){
+  var idx = e.target.dataset.idx;
+  if(idx == null) return;
+  idx = +idx;
+  var cat = categories[idx]; if(!cat) return;
+  if(e.target.classList.contains('cat-name')){
+    var err = renameCategory(cat.name, e.target.value);
+    if(err){ alert(err); e.target.value = cat.name; return; }
+    refreshAllUI();
+  }
+  if(e.target.classList.contains('cat-layer')){
+    changeCategoryLayer(cat.name, e.target.value);
+    refreshAllUI();
+  }
+});
+catManageList.addEventListener('click', function(e){
+  var b = e.target.closest('.cat-del'); if(!b) return;
+  var idx = +b.dataset.idx; var cat = categories[idx]; if(!cat) return;
+  var err = deleteCategory(cat.name);
+  if(err){ alert(err); return; }
+  renderCatManageList(); refreshAllUI();
+});
+document.getElementById('btnAddCat').addEventListener('click', function(){
+  var err = addCategory(newCatName.value, newCatLayer.value);
+  if(err){ alert(err); newCatName.focus(); return; }
+  newCatName.value = ''; renderCatManageList(); refreshAllUI();
+});
+newCatName.addEventListener('keydown', function(e){ if(e.key === 'Enter') document.getElementById('btnAddCat').click(); });
+document.getElementById('btnManageCats').addEventListener('click', openCatModal);
+document.getElementById('catClose').addEventListener('click', closeCatModal);
+catModal.addEventListener('click', function(e){ if(e.target === catModal) closeCatModal(); });
+
+/* ===== 图片快捷上传 / 删除 ===== */
+var fileInput = document.createElement('input');
+fileInput.type = 'file'; fileInput.accept = 'image/*'; fileInput.style.display = 'none';
+document.body.appendChild(fileInput);
+var pendingId = null;
+fileInput.addEventListener('change', function(){
+  var f = fileInput.files && fileInput.files[0];
+  if(!f || pendingId === null){ fileInput.value=''; return; }
+  var id = pendingId;
+  compressImage(f, 400)
+    .then(function(blob){ return putImage(id, blob).then(function(){ return blob; }); })
+    .then(function(blob){
+      if(imgMap[id]) URL.revokeObjectURL(imgMap[id]);
+      imgMap[id] = URL.createObjectURL(blob);
+      renderAll();
+    })
+    .catch(function(err){ alert('图片处理失败：' + err.message); })
+    .then(function(){ fileInput.value=''; });
+});
+function pickFile(id){ pendingId = id; fileInput.click(); }
+function clearImage(id){
+  delImage(id).then(function(){
+    if(imgMap[id]){ URL.revokeObjectURL(imgMap[id]); delete imgMap[id]; }
+    renderAll();
+  });
+}
+function removeItem(id){
+  var it = byId(id); if(!it) return;
+  if(!confirm('删除「' + it.brand + ' ' + it.cat + ' ¥' + it.price + '」？\n（内置单品可通过顶部“恢复全部”找回）')) return;
+  if(it.builtin){
+    if(deletedIds.indexOf(id) === -1) deletedIds.push(id);
+    saveDeleted();
+  } else {
+    customItems = customItems.filter(function(x){ return x.id !== id; });
+    saveCustom();
+    if(edits[id]){ delete edits[id]; saveEdits(); }
+    delImage(id).then(function(){ if(imgMap[id]){ URL.revokeObjectURL(imgMap[id]); delete imgMap[id]; } });
+  }
+  SLOTS.forEach(function(s){ if(state.outfit[s] === id) state.outfit[s] = null; });
+  rebuildItems(); refreshAllUI();
+}
+
+/* ===== 新增 / 编辑单品 ===== */
+var addModal = document.getElementById('addModal');
+var modalTitle = document.getElementById('modalTitle');
+var fCat = document.getElementById('fCat');
+var fBrand = document.getElementById('fBrand');
+var fPrice = document.getElementById('fPrice');
+var fSize = document.getElementById('fSize');
+var fYear = document.getElementById('fYear');
+var fTags = document.getElementById('fTags');
+var fTagChips = document.getElementById('fTagChips');
+var fImg = document.getElementById('fImg');
+var fPreview = document.getElementById('fPreview');
+var fRemoveImg = document.getElementById('fRemoveImg');
+var brandList = document.getElementById('brandList');
+var editingId = null, tempFile = null, tempPreviewUrl = '', markRemoveImage = false, tempTags = [];
+
+function fillBrandList(){ brandList.innerHTML = BRANDS.map(function(b){ return '<option value="'+esc(b)+'">'; }).join(''); }
+function buildCatOptions(sel){
+  var names = catNames.slice();
+  if(sel && names.indexOf(sel) === -1) names.push(sel);
+  if(!names.length) names.push('未分类');
+  return names.map(function(c){ return '<option value="'+esc(c)+'"'+(c===sel?' selected':'')+'>'+esc(c)+'</option>'; }).join('');
+}
+function tagCandidates(){
+  var set = {};
+  DEFAULT_TAGS.forEach(function(t){ set[t] = 1; });
+  TAGS.forEach(function(t){ set[t] = 1; });
+  tempTags.forEach(function(t){ set[t] = 1; });
+  return Object.keys(set).sort(function(a,b){
+    var ai = DEFAULT_TAGS.indexOf(a), bi = DEFAULT_TAGS.indexOf(b);
+    if(ai > -1 || bi > -1){
+      if(ai > -1 && bi > -1) return ai - bi;
+      return ai > -1 ? -1 : 1;
+    }
+    return a.localeCompare(b,'zh-CN');
+  });
+}
+function renderTagChips(){
+  var cand = tagCandidates();
+  fTagChips.innerHTML = cand.map(function(t){
+    return '<button type="button" class="tag-chip'+(tempTags.indexOf(t) > -1 ? ' on' : '')+'" data-tag="'+esc(t)+'">'+esc(t)+'</button>';
+  }).join('');
+}
+function syncTagInput(){ fTags.value = tempTags.join(', '); renderTagChips(); }
+function parseTagInput(){
+  var arr = fTags.value.split(/[,，\s]+/).map(function(s){ return s.trim(); }).filter(Boolean);
+  var out = [];
+  arr.forEach(function(t){ if(out.indexOf(t) === -1) out.push(t); });
+  tempTags = out; syncTagInput();
+}
+function resetModalState(){
+  editingId = null; tempFile = null; markRemoveImage = false; tempTags = [];
+  if(tempPreviewUrl){ URL.revokeObjectURL(tempPreviewUrl); tempPreviewUrl=''; }
+  fImg.value = ''; fPreview.style.display = 'none'; fPreview.src = '';
+  fRemoveImg.style.display = 'none';
+  fBrand.value = ''; fPrice.value = ''; fSize.value = ''; fYear.value = '';
+  fTags.value = ''; fTagChips.innerHTML = '';
+}
+function openItemModal(id){
+  resetModalState();
+  fillBrandList();
+  if(id == null){
+    modalTitle.textContent = '新增单品';
+    fCat.innerHTML = buildCatOptions(catNames[0] || '未分类');
+    tempTags = []; syncTagInput();
+    addModal.classList.add('show');
+    setTimeout(function(){ fBrand.focus(); }, 50);
+    return;
+  }
+  var it = byId(id); if(!it){ alert('单品不存在'); return; }
+  editingId = id;
+  modalTitle.textContent = '编辑单品';
+  fCat.innerHTML = buildCatOptions(it.cat);
+  fBrand.value = it.brand;
+  fPrice.value = it.price;
+  fSize.value = it.size || '';
+  fYear.value = (it.year == null ? '' : it.year);
+  tempTags = (it.tags || []).slice(); syncTagInput();
+  var existing = imgMap[id] || it.img || '';
+  if(existing){ fPreview.src = existing; fPreview.style.display = 'block'; fRemoveImg.style.display = 'inline-block'; }
+  addModal.classList.add('show');
+  setTimeout(function(){ fBrand.focus(); }, 50);
+}
+function closeItemModal(){ addModal.classList.remove('show'); resetModalState(); }
+function saveItem(){
+  var cat = fCat.value;
+  var brand = fBrand.value.trim();
+  var price = parseInt(fPrice.value, 10);
+  var size = fSize.value.trim();
+  var year = fYear.value ? parseInt(fYear.value, 10) : null;
+  if(fTags.value.trim() !== tempTags.join(', ')) parseTagInput();
+  var tags = tempTags.slice();
+  if(!tags.length && TAG_RULES[cat]) tags = TAG_RULES[cat].slice();
+  if(!cat){ alert('请选择品类'); return; }
+  if(!brand){ alert('请填写品牌'); fBrand.focus(); return; }
+  if(isNaN(price) || price < 0){ alert('请填写有效价格'); fPrice.focus(); return; }
+  if(year !== null && (isNaN(year) || year < 1900 || year > 2200)){ alert('年份看起来不对'); fYear.focus(); return; }
+  var newLayer = catLayerMap[cat] || '配饰';
+  var targetId;
+  if(editingId == null){
+    targetId = nextCustomId();
+    customItems.push({ id:targetId, cat:cat, brand:brand, price:price, year:year, size:size, tags:tags, img:'' });
+    saveCustom();
+  } else {
+    targetId = editingId;
+    var old = byId(targetId);
+    var isBuiltin = !!(old && old.builtin);
+    if(isBuiltin){
+      edits[targetId] = { cat:cat, brand:brand, price:price, year:year, size:size, tags:tags };
+      saveEdits();
+    } else {
+      for(var i=0;i<customItems.length;i++){
+        if(customItems[i].id === targetId){
+          customItems[i].cat = cat; customItems[i].brand = brand; customItems[i].price = price;
+          customItems[i].year = year; customItems[i].size = size; customItems[i].tags = tags;
+          break;
+        }
+      }
+      saveCustom();
+    }
+    var oldLayer = old ? old.layer : null;
+    if(oldLayer && oldLayer !== newLayer){
+      SLOTS.forEach(function(s){ if(state.outfit[s] === targetId) state.outfit[s] = null; });
+      if(SLOTS.indexOf(newLayer) > -1) state.outfit[newLayer] = targetId;
+    }
+  }
+  rebuildItems();
+  var fileToSave = tempFile;
+  var doRemove = markRemoveImage;
+  function afterImage(doneCb){
+    if(fileToSave){
+      compressImage(fileToSave, 400).then(function(blob){
+        return putImage(targetId, blob).then(function(){
+          if(imgMap[targetId]) URL.revokeObjectURL(imgMap[targetId]);
+          imgMap[targetId] = URL.createObjectURL(blob);
+        });
+      }).catch(function(e){}).then(doneCb);
+      return;
+    }
+    if(doRemove){
+      delImage(targetId).then(function(){
+        if(imgMap[targetId]){ URL.revokeObjectURL(imgMap[targetId]); delete imgMap[targetId]; }
+        doneCb();
+      });
+      return;
+    }
+    doneCb();
+  }
+  afterImage(function(){ closeItemModal(); refreshAllUI(); });
+}
+
+/* ===== 导出 / 导入 ===== */
+var btnExport = document.getElementById('btnExport');
+var btnImport = document.getElementById('btnImport');
+var importFile = document.getElementById('importFile');
+
+function readAllBlobs(){
+  return openDB().then(function(db){
+    return new Promise(function(resolve){
+      var keys = [], blobs = {};
+      var req = db.transaction(STORE,'readonly').objectStore(STORE).openCursor();
+      req.onsuccess = function(){
+        var c = req.result;
+        if(c){ keys.push(c.key); blobs[c.key] = c.value; c.continue(); } else resolve({keys:keys, blobs:blobs});
+      };
+      req.onerror = function(){ resolve({keys:[], blobs:{}}); };
+    });
+  });
+}
+function blobsToDataURLs(keys, blobs, onProgress){
+  var out = {}, total = keys.length, done = 0, BATCH = 12;
+  return new Promise(function(resolve){
+    function run(start){
+      if(start >= total){ resolve(out); return; }
+      var slice = keys.slice(start, start + BATCH);
+      var pending = slice.length;
+      if(!pending){ run(start + BATCH); return; }
+      slice.forEach(function(key){
+        var blob = blobs[key];
+        if(!blob){ finish(); return; }
+        var fr = new FileReader();
+        fr.onload = function(){ out[key] = fr.result; finish(); };
+        fr.onerror = function(){ finish(); };
+        fr.readAsDataURL(blob);
+      });
+      function finish(){
+        pending--;
+        if(pending > 0) return;
+        done += slice.length;
+        if(onProgress) onProgress(done, total);
+        run(start + BATCH);
+      }
+    }
+    run(0);
+  });
+}
+function maybeGzip(text){
+  if(typeof CompressionStream === 'undefined'){
+    return Promise.resolve({blob: new Blob([text], {type:'application/json'}), ext:'.json'});
+  }
+  try{
+    var cs = new CompressionStream('gzip');
+    var stream = new Blob([text]).stream().pipeThrough(cs);
+    return new Response(stream).blob().then(function(b){
+      return {blob: new Blob([b], {type:'application/gzip'}), ext:'.json.gz'};
+    }).catch(function(){ return {blob: new Blob([text], {type:'application/json'}), ext:'.json'}; });
+  }catch(e){ return Promise.resolve({blob: new Blob([text], {type:'application/json'}), ext:'.json'}); }
+}
+function readBackupText(file){
+  return file.arrayBuffer().then(function(buf){
+    var u8 = new Uint8Array(buf);
+    var isGzip = u8.length > 2 && u8[0] === 0x1f && u8[1] === 0x8b;
+    if(isGzip){
+      if(typeof DecompressionStream === 'undefined') return Promise.reject(new Error('不支持解压 gzip，请用最新版 Chrome/Edge'));
+      var ds = new DecompressionStream('gzip');
+      var stream = new Blob([buf]).stream().pipeThrough(ds);
+      return new Response(stream).text();
+    }
+    return new Response(buf).text();
+  });
+}
+function exportBackup(){
+  btnExport.disabled = true;
+  var oldText = btnExport.textContent;
+  btnExport.textContent = '⏳ 正在扫描…';
+  readAllBlobs().then(function(res){
+    if(!res.keys.length) return {images:{}, total:0};
+    return blobsToDataURLs(res.keys, res.blobs, function(done, total){
+      btnExport.textContent = '⏳ 打包中 ' + done + '/' + total;
+    }).then(function(images){ return {images:images, total:res.keys.length}; });
+  }).then(function(r){
+    var outfitsNow = loadOutfits();
+    var parts = [];
+    parts.push('{"app":"my-wardrobe","version":19,"exportedAt":"' + new Date().toISOString() + '","images":{');
+    var first = true;
+    Object.keys(r.images).forEach(function(k){
+      var v = r.images[k]; if(!v) return;
+      if(!first) parts.push(',');
+      first = false;
+      parts.push(JSON.stringify(String(k)) + ':' + JSON.stringify(v));
+    });
+    parts.push('},"outfits":' + JSON.stringify(outfitsNow));
+    parts.push(',"customItems":' + JSON.stringify(customItems));
+    parts.push(',"deletedIds":' + JSON.stringify(deletedIds));
+    parts.push(',"edits":' + JSON.stringify(edits));
+    parts.push(',"categories":' + JSON.stringify(categories));
+    parts.push(',"moodboard":' + JSON.stringify(moodText));
+    parts.push('}');
+    var json = parts.join('');
+    return maybeGzip(json).then(function(pkg){
+      var d = new Date();
+      var base = 'wardrobe-backup-' + d.getFullYear() + pad2(d.getMonth()+1) + pad2(d.getDate()) + '-' + pad2(d.getHours()) + pad2(d.getMinutes());
+      var name = base + pkg.ext;
+      var url = URL.createObjectURL(pkg.blob);
+      var a = document.createElement('a');
+      a.href = url; a.download = name;
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function(){ URL.revokeObjectURL(url); }, 2000);
+      var mb = (pkg.blob.size / 1024 / 1024).toFixed(2);
+      alert('导出完成 ✅\n\n图片：' + Object.keys(r.images).length + ' 张\n搭配：' + outfitsNow.length + ' 套\n自定义单品：' + customItems.length + ' 件\n编辑覆盖：' + Object.keys(edits).length + ' 件\n品类：' + categories.length + ' 个\nMOODBOARD：' + moodText.length + ' 字\n文件：' + name + '\n大小：' + mb + ' MB');
+    });
+  }).catch(function(e){ alert('导出失败：' + e.message); }).then(function(){
+    btnExport.disabled = false; btnExport.textContent = oldText;
+  });
+}
+function dataURLtoBlob(dataURL){
+  var parts = dataURL.split(',');
+  var m = parts[0].match(/:(.*?);/);
+  var mime = m ? m[1] : 'image/jpeg';
+  var bin = atob(parts[1]);
+  var arr = new Uint8Array(bin.length);
+  for(var i=0;i<bin.length;i++) arr[i] = bin.charCodeAt(i);
+  return new Blob([arr], {type:mime});
+}
+function importBackup(file){
+  btnImport.disabled = true;
+  var oldText = btnImport.textContent;
+  btnImport.textContent = '⏳ 正在导入…';
+  readBackupText(file).then(function(text){
+    var data;
+    try{ data = JSON.parse(text); }catch(e){ alert('文件不是有效的 JSON'); reset(); return; }
+    if(!data || data.app !== 'my-wardrobe' || !data.images){ alert('不是本衣橱的备份文件'); reset(); return; }
+    if(Array.isArray(data.categories) && data.categories.length){
+      var cleaned = data.categories.filter(function(c){ return c && typeof c.name === 'string' && c.name; })
+        .map(function(c){ return { name:c.name, layer: SLOTS.indexOf(c.layer) > -1 ? c.layer : '配饰' }; });
+      if(cleaned.length){ categories = cleaned; refreshCatIndex(); saveCategories(); }
+    }
+    var imgIds = Object.keys(data.images);
+    var overwrite = true;
+    if(imgIds.length){
+      overwrite = confirm('备份里有 ' + imgIds.length + ' 张图片。\n\n「确定」= 全部覆盖\n「取消」= 只补本机缺失的');
+    }
+    openDB().then(function(db){
+      return new Promise(function(resolve){
+        var existing = {};
+        var req = db.transaction(STORE,'readonly').objectStore(STORE).openKeyCursor();
+        req.onsuccess = function(){
+          var c = req.result;
+          if(c){ existing[c.key] = 1; c.continue(); } else resolve(existing);
+        };
+        req.onerror = function(){ resolve(existing); };
+      }).then(function(existing){
+        var todo = imgIds.filter(function(id){ return overwrite || !existing[id]; });
+        if(!todo.length) return {done:0, skip:imgIds.length};
+        var pairs = [];
+        todo.forEach(function(id){ try{ pairs.push([String(id), dataURLtoBlob(data.images[id])]); }catch(e){} });
+        return new Promise(function(resolve){
+          var tx = db.transaction(STORE,'readwrite');
+          var store = tx.objectStore(STORE);
+          pairs.forEach(function(p){ store.put(p[1], p[0]); });
+          tx.oncomplete = function(){ resolve({done:pairs.length, skip:imgIds.length - pairs.length}); };
+          tx.onerror = function(){ resolve({done:0, skip:imgIds.length}); };
+        });
+      });
+    }).then(function(r){
+      var incoming = Array.isArray(data.outfits) ? data.outfits : [];
+      if(incoming.length){
+        var current = loadOutfits();
+        var seen = {}, merged = [];
+        current.concat(incoming).forEach(function(o){
+          if(!o || !o.ids || !o.date) return;
+          var key = o.date + '|' + o.ids.join(',');
+          if(seen[key]) return;
+          seen[key] = 1; merged.push(o);
+        });
+        merged.sort(function(a,b){ return new Date(b.date) - new Date(a.date); });
+        saveOutfits(merged.slice(0, 100));
+      }
+      if(Array.isArray(data.customItems)){
+        var map = {};
+        customItems.forEach(function(i){ map[i.id] = i; });
+        data.customItems.forEach(function(i){ if(i && i.id != null) map[i.id] = i; });
+        customItems = Object.keys(map).map(function(k){ return map[k]; });
+        saveCustom();
+      }
+      if(Array.isArray(data.deletedIds)){
+        data.deletedIds.forEach(function(id){ if(deletedIds.indexOf(id) === -1) deletedIds.push(id); });
+        saveDeleted();
+      }
+      if(data.edits && typeof data.edits === 'object'){
+        Object.keys(data.edits).forEach(function(k){ edits[k] = data.edits[k]; });
+        saveEdits();
+      }
+      if(data.moodboard != null){
+        var incomingText = '';
+        if(typeof data.moodboard === 'string') incomingText = data.moodboard;
+        else if(Array.isArray(data.moodboard)){
+          incomingText = data.moodboard.map(function(m){
+            var title = (m && m.title) ? m.title : '';
+            var t = (m && m.text) ? m.text : '';
+            return (title ? title + '\n' : '') + t;
+          }).join('\n\n---\n\n');
+        }
+        if(incomingText.trim()){
+          if(!moodText.trim()){
+            moodText = incomingText;
+          } else {
+            var append = confirm('本机 MOODBOARD 已有内容。\n\n「确定」= 备份内容追加到末尾\n「取消」= 保留本机内容不动');
+            if(append) moodText = moodText + '\n\n---\n\n' + incomingText;
+          }
+          saveMoodText(moodText);
+          var el = document.getElementById('mbPage');
+          if(el) el.value = moodText;
+        }
+      }
+      rebuildItems(); ensureCategoriesForItems();
+      Object.keys(imgMap).forEach(function(k){ URL.revokeObjectURL(imgMap[k]); });
+      return loadImages().then(function(map){
+        imgMap = map; refreshAllUI(); return r;
+      });
+    }).then(function(r){
+      alert('导入完成 ✅\n\n写入图片：' + r.done + ' 张' + (r.skip ? '\n跳过：' + r.skip + ' 张' : '') + '\n搭配、单品、品类、MOODBOARD 已合并');
+      reset();
+    }).catch(function(e){ alert('导入失败：' + e.message); reset(); });
+  }).catch(function(e){ alert('读取文件失败：' + e.message); reset(); });
+  function reset(){ btnImport.disabled = false; btnImport.textContent = oldText; importFile.value = ''; }
+}
+
+/* ===== 事件绑定 ===== */
+document.querySelectorAll('.tab').forEach(function(t){
+  t.addEventListener('click', function(){
+    state.view = t.dataset.view;
+    document.querySelectorAll('.tab').forEach(function(x){ x.classList.toggle('active', x === t); });
+    document.querySelectorAll('.view').forEach(function(v){ v.classList.toggle('active', v.id === 'view-' + state.view); });
+    window.scrollTo({top:0, behavior:'smooth'});
+  });
+});
+
+document.getElementById('search').addEventListener('input', function(e){ state.search = e.target.value; renderWardrobe(); });
+document.getElementById('brandSel').addEventListener('change', function(e){ state.brand = e.target.value; renderWardrobe(); });
+document.getElementById('tagSel').addEventListener('change', function(e){ state.tag = e.target.value; renderWardrobe(); });
+document.getElementById('sortSel').addEventListener('change', function(e){ state.sort = e.target.value; renderWardrobe(); });
+document.getElementById('catChips').addEventListener('click', function(e){
+  var b = e.target.closest('.chip'); if(!b) return;
+  state.cat = b.dataset.cat; renderCatChips(); renderWardrobe();
+});
+
+document.getElementById('pickerChips').addEventListener('click', function(e){
+  var b = e.target.closest('.chip'); if(!b) return;
+  state.pickerCat = b.dataset.pcat; renderPickerChips(); renderPickerGrid();
+});
+document.getElementById('pickerBrandSel').addEventListener('change', function(e){
+  state.pickerBrand = e.target.value; renderPickerGrid();
+});
+document.getElementById('pickerTagSel').addEventListener('change', function(e){
+  state.pickerTag = e.target.value; renderPickerGrid();
+});
+
+document.getElementById('slots').addEventListener('click', function(e){
+  var b = e.target.closest('[data-clear]'); if(!b) return;
+  state.outfit[b.dataset.clear] = null; renderSlots();
+});
+document.getElementById('btnRandom').addEventListener('click', randomOutfit);
+document.getElementById('btnClear').addEventListener('click', function(){
+  SLOTS.forEach(function(s){ state.outfit[s] = null; }); renderSlots();
+});
+document.getElementById('btnSave').addEventListener('click', function(){
+  var ids = SLOTS.map(function(s){ return state.outfit[s]; }).filter(function(x){ return x !== null; });
+  if(!ids.length){ alert('先选几件单品吧～'); return; }
+  var outfits = loadOutfits();
+  outfits.unshift({ ids: ids, date: new Date().toISOString() });
+  saveOutfits(outfits.slice(0, 100)); renderSaved();
+});
+document.getElementById('savedList').addEventListener('click', function(e){
+  var b = e.target.closest('[data-del]'); if(!b) return;
+  var outfits = loadOutfits(); outfits.splice(+b.dataset.del, 1);
+  saveOutfits(outfits); renderSaved();
+});
+
+function bindItemGrid(el){
+  el.addEventListener('click', function(e){
+    var cam = e.target.closest('[data-cam]');
+    if(cam){
+      e.stopPropagation();
+      var id = +cam.dataset.cam;
+      if((e.shiftKey || e.altKey) && imgMap[id]){ clearImage(id); return; }
+      pickFile(id); return;
+    }
+    var edit = e.target.closest('[data-edit-item]');
+    if(edit){ e.stopPropagation(); openItemModal(+edit.dataset.editItem); return; }
+    var del = e.target.closest('[data-del-item]');
+    if(del){ e.stopPropagation(); removeItem(+del.dataset.delItem); return; }
+    var card = e.target.closest('.item');
+    if(!card) return;
+    var item = byId(+card.dataset.id);
+    if(item) addToOutfit(item);
+  });
+}
+bindItemGrid(document.getElementById('grid'));
+bindItemGrid(document.getElementById('pickerGrid'));
+
+document.getElementById('btnAdd').addEventListener('click', function(){ openItemModal(null); });
+document.getElementById('fCancel').addEventListener('click', closeItemModal);
+document.getElementById('fSave').addEventListener('click', saveItem);
+addModal.addEventListener('click', function(e){ if(e.target === addModal) closeItemModal(); });
+document.addEventListener('keydown', function(e){
+  if(e.key === 'Escape'){
+    if(addModal.classList.contains('show')) closeItemModal();
+    if(catModal.classList.contains('show')) closeCatModal();
+  }
+});
+fTags.addEventListener('blur', parseTagInput);
+fTags.addEventListener('keydown', function(e){ if(e.key === 'Enter'){ e.preventDefault(); fTags.blur(); } });
+fTagChips.addEventListener('click', function(e){
+  var b = e.target.closest('[data-tag]'); if(!b) return;
+  var t = b.dataset.tag;
+  var idx = tempTags.indexOf(t);
+  if(idx > -1) tempTags.splice(idx, 1);
+  else tempTags.push(t);
+  syncTagInput();
+});
+fImg.addEventListener('change', function(){
+  var f = fImg.files && fImg.files[0];
+  if(!f){ tempFile = null; return; }
+  tempFile = f; markRemoveImage = false;
+  if(tempPreviewUrl) URL.revokeObjectURL(tempPreviewUrl);
+  tempPreviewUrl = URL.createObjectURL(f);
+  fPreview.src = tempPreviewUrl;
+  fPreview.style.display = 'block';
+  fRemoveImg.style.display = 'inline-block';
+});
+fRemoveImg.addEventListener('click', function(){
+  markRemoveImage = true; tempFile = null; fImg.value = '';
+  if(tempPreviewUrl){ URL.revokeObjectURL(tempPreviewUrl); tempPreviewUrl=''; }
+  fPreview.style.display = 'none'; fPreview.src = '';
+  fRemoveImg.style.display = 'none';
+});
+
+btnExport.addEventListener('click', exportBackup);
+btnImport.addEventListener('click', function(){ importFile.click(); });
+importFile.addEventListener('change', function(){
+  var f = importFile.files && importFile.files[0];
+  if(f) importBackup(f);
+});
+
+/* ===== MOODBOARD 整页输入 ===== */
+var mbPageEl = document.getElementById('mbPage');
+if(mbPageEl){
+  mbPageEl.addEventListener('input', function(){
+    var v = mbPageEl.value;
+    var status = document.getElementById('mbStatus');
+    if(status) status.textContent = '输入中…';
+    clearTimeout(moodSaveTimer);
+    moodSaveTimer = setTimeout(function(){
+      saveMoodText(v);
+      if(status){
+        var d = new Date();
+        status.textContent = '已保存 ' + pad2(d.getHours()) + ':' + pad2(d.getMinutes()) + ':' + pad2(d.getSeconds());
+      }
+    }, 400);
+  });
+}
+
+/* ===== 启动 ===== */
+function renderAll(){ renderWardrobe(); renderSlots(); renderPicker(); renderSaved(); }
+function refreshAllUI(){
+  renderCatChips(); renderPickerChips();
+  renderBrandSel(); renderPickerBrandSel();
+  renderTagSel(); renderPickerTagSel();
+  renderWardrobe(); renderSlots(); renderPickerGrid(); renderSaved();
+  renderStats(); renderDeletedTip();
+}
+
+customItems = loadCustom();
+deletedIds = loadDeleted();
+edits = loadEdits();
+categories = loadCategories();
+refreshCatIndex();
+rebuildItems();
+ensureCategoriesForItems();
+refreshAllUI();
+initMoodPage();
+
+loadImages().then(function(map){
+  imgMap = map;
+  renderAll();
+  var n = Object.keys(map).length;
+  var hint = document.getElementById('imgHint');
+  hint.textContent = n
+    ? '📷 已加载 ' + n + ' 张本机图片（400×400）。点相机可替换，Shift+点击可删除图片。'
+    : '📷 点击卡片右上角相机按钮上传照片，会自动裁剪成 400×400 保存在本机，刷新不丢。';
+});
+})();
+</script>
+</body>
+</html>
